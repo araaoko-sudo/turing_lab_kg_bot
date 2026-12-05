@@ -1,1 +1,0 @@
-# turing_lab_kg_bot
