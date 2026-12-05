@@ -1,3 +1,6 @@
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import html
 import io
 import itertools
@@ -9,7 +12,7 @@ from telebot import types
 from PIL import Image, ImageDraw, ImageFont
 
 # @BotFather'дан алган токениңизди ушул жерге коюңуз
-BOT_TOKEN = "БУЛ_ЖЕРГЕ_ТОКЕНИҢИЗДИ_ЖАЗЫҢЫЗ"
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -692,4 +695,19 @@ def process_number_base(message):
 
 
 print("CS-Lab бот иштеп баштады...")
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"CS-Lab Bot is running!")
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.end_headers()
+
+def run_web_server():
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), HealthHandler).serve_forever()
+
+threading.Thread(target=run_web_server, daemon=True).start()
 bot.infinity_polling()
